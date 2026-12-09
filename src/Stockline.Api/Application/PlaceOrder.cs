@@ -1,8 +1,7 @@
 public sealed class PlaceOrder(
     ProductCatalog catalog, OrderPricing pricing,
-    OrderStore store, IPaymentGateway payments,
-    LocalOrderConfirmedPublisher confirmed,
-    CustomerCatalog customers, CustomerDiscountPolicyFactory customerPolicies) : IPlaceOrderHandler
+    OrderStore store, IPaymentGateway payments, OrderConfirmedPublisher publisher,
+    CustomerCatalog customers, CustomerDiscountPolicyFactory factory) : IPlaceOrderHandler
 {
     public async Task<PlaceOrderResult> Execute(
         PlaceOrderCommand command, CancellationToken cancellationToken)
@@ -15,23 +14,18 @@ public sealed class PlaceOrder(
         if (product is null)
             return new OrderRejected("Unknown product SKU.");
 
-        var customer = customers.Find(command.CustomerId ?? CustomerCatalog.DefaultCustomerId);
-        if (customer is null)
-            return new OrderRejected("Unknown customer ID.");
-        if (!customer.IsActive)
-            return new OrderRejected("Inactive customer.");
+        var customer = customers.Find(command.CustomerId ?? "standard");
+        if (customer is not { IsActive: true })
+            return new OrderRejected("Unknown or inactive customer.");
 
-        var customerPolicy = customerPolicies.Select(customer.Category);
-        var total = pricing.Calculate(product, command.Quantity, customerPolicy);
+        var policy = factory.Select(customer.Category);
+        var total = pricing.Calculate(product, command.Quantity, policy);
         var order = store.Start(product, command.Quantity, total);
         var decision = await payments.AuthorizeAsync(
             order.OperationKey, order.Total, cancellationToken);
-        var completed = store.Complete(order, decision);
-        if (completed.Status == "Confirmed")
-        {
-            var notification = new OrderConfirmed(completed.Id, completed.Sku, completed.Quantity, completed.Total, completed.Currency);
-            confirmed.Publish(notification);
-        }
-        return new OrderPlaced(completed);
+        var saved = store.Complete(order, decision);
+        if (saved.Status == "Confirmed")
+            publisher.Publish(new OrderConfirmed(saved.Id, saved.Sku, saved.Quantity, saved.Total));
+        return new OrderPlaced(saved);
     }
 }

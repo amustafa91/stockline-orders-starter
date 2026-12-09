@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("orders")]
-public sealed class OrdersController(LocalCheckoutDispatcher dispatcher, OrderStore store)
+public sealed class OrdersController(CheckoutDispatcher dispatcher, OrderStore store)
     : ControllerBase
 {
     [HttpPost]
