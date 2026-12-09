@@ -21,6 +21,10 @@
     {
       "key": "m02OrderId",
       "value": ""
+    },
+    {
+      "key": "m03OrderId",
+      "value": ""
     }
   ],
   "item": [
@@ -1157,6 +1161,210 @@
                   "script": {
                     "exec": [
                       "pm.test(\"Stored order found\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Module 03 - Design Patterns in Context",
+      "item": [
+        {
+          "name": "Lesson 01 - Add Payment Logging Without Touching Payment",
+          "item": [
+            {
+              "name": "Order ten cables - expect 201 and 63.75",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sku\": \"CAB-105\",\n  \"quantity\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.test(\"Total is 63.75\", () => pm.expect(pm.response.json().total).to.eql(63.75));",
+                      "pm.test(\"Status is Confirmed\", () => pm.expect(pm.response.json().status).to.eql(\"Confirmed\"));",
+                      "pm.collectionVariables.set(\"m03OrderId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read the order back",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{m03OrderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{m03OrderId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Total is 63.75\", () => pm.expect(pm.response.json().total).to.eql(63.75));",
+                      "pm.test(\"Status is Confirmed\", () => pm.expect(pm.response.json().status).to.eql(\"Confirmed\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lesson 02 - One Order Many Listeners",
+          "item": [
+            {
+              "name": "Order ten cables - expect 201 and 63.75",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sku\": \"CAB-105\",\n  \"quantity\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                      "pm.test(\"Total is 63.75\", () => pm.expect(pm.response.json().total).to.eql(63.75));",
+                      "pm.test(\"Status is Confirmed\", () => pm.expect(pm.response.json().status).to.eql(\"Confirmed\"));",
+                      "pm.collectionVariables.set(\"m03OrderId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Order ten cables with the printer jammed - expect 500 (before the try/catch)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sku\": \"CAB-105\",\n  \"quantity\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 500\", () => pm.response.to.have.status(500));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read the order back",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/{{m03OrderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{m03OrderId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Total is 63.75\", () => pm.expect(pm.response.json().total).to.eql(63.75));",
+                      "pm.test(\"Status is Confirmed\", () => pm.expect(pm.response.json().status).to.eql(\"Confirmed\"));"
                     ]
                   }
                 }
