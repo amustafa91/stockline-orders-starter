@@ -1,7 +1,6 @@
 public sealed class PlaceOrder(
     ProductCatalog catalog, OrderPricing pricing,
-    OrderStore store, IPaymentGateway payments,
-    LocalOrderConfirmedPublisher confirmed)
+    OrderStore store, IPaymentGateway payments, OrderConfirmedPublisher publisher)
 {
     public async Task<PlaceOrderResult> Execute(
         PlaceOrderCommand command, CancellationToken cancellationToken)
@@ -18,12 +17,9 @@ public sealed class PlaceOrder(
         var order = store.Start(product, command.Quantity, total);
         var decision = await payments.AuthorizeAsync(
             order.OperationKey, order.Total, cancellationToken);
-        var completed = store.Complete(order, decision);
-        if (completed.Status == "Confirmed")
-        {
-            var notification = new OrderConfirmed(completed.Id, completed.Sku, completed.Quantity, completed.Total, completed.Currency);
-            confirmed.Publish(notification);
-        }
-        return new OrderPlaced(completed);
+        var saved = store.Complete(order, decision);
+        if (saved.Status == "Confirmed")
+            publisher.Publish(new OrderConfirmed(saved.Id, saved.Sku, saved.Quantity, saved.Total));
+        return new OrderPlaced(saved);
     }
 }
