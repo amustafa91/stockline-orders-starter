@@ -1,62 +1,58 @@
-# Stockline Orders - Module 3 Lesson 4: One Request, One Handler
+# Stockline Orders — Module 2: Lesson 04 completed — Dependency Direction Is More Than DI Registration
 
-This is the starting checkpoint. Start on a practice branch from [`module-03-lesson-04-start`](https://github.com/amustafa91/stockline-orders-starter/tree/module-03-lesson-04-start); compare with [`module-03-lesson-04-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-03-lesson-04-complete) after your implementation. Earlier Lessons 1 and 2 are preserved.
+Prerequisites: .NET 10 SDK, Git, a C# editor and Postman. Git manages your local code history; GitHub hosts the public repository. You do not need a GitHub account to clone it.
 
-## Get the code
+## Module 2 checkpoints
 
-Prerequisites: .NET 10 SDK, Git, VS Code with C# support and Postman. Git tracks local work; GitHub hosts this public repository. Reading/cloning it does not require a GitHub account. A normal clone begins on main, the Module 1 starter.
+| Video | Start from | Compare after finishing |
+|---|---|---|
+| 1. What Happens When Discounts Overlap | [`module-02-start`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-start) | [`module-02-lesson-01-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-01-complete) |
+| 2. When Does a Pricing Policy Earn Its Interface | [`module-02-lesson-01-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-01-complete) | [`module-02-lesson-02-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-02-complete) |
+| 3. A Substitute Must Keep the Promise | [`module-02-lesson-02-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-02-complete) | [`module-02-lesson-03-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-03-complete) |
+| 4. Dependency Direction Is More Than DI Registration | [`module-02-lesson-03-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-03-complete) | [`module-02-lesson-04-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-04-complete) |
+| Recap — What Can Change | [`module-02-lesson-04-complete`](https://github.com/amustafa91/stockline-orders-starter/tree/module-02-lesson-04-complete) | Same checkpoint; use a practice branch for the exercise |
+
+`main` starts Module 1. For Module 2, finish Module 1 first, then use `module-02-start`. Each completed branch is the next lesson's starting code. The recap uses the Lesson 4 completion. Use these public GitHub branches as the course checkpoints; the optional exercises are yours to implement.
+
+
+## Build along
+
+Clone once. For an existing clone, save your files and commit or stash unfinished work before switching branches. Run `git status`, then `git fetch origin` to update remote references. Keep application edits on your own practice branch.
 
 ```powershell
 git clone https://github.com/amustafa91/stockline-orders-starter.git
 cd stockline-orders-starter
-git status
 git fetch origin
-git switch -c my-module-03-lesson-04 origin/module-03-lesson-04-start
+git switch module-02-lesson-03-complete
+git switch -c my-module-02-lesson-04
 ```
 
-For an existing checkout, commit or stash unfinished work including untracked files before switching. Use a fresh practice-branch name if that name exists. Open Stockline.Orders.slnx.
+The commands select the lesson's starting code and create your own practice branch. Use the completed branch's GitHub page for comparison after your attempt; keep your practice application checked out when testing your edits.
 
-| Lesson | Start | Completed comparison |
-|---|---|---|
-| 1 - Decorator diagnostics | module-03-lesson-01-start | module-03-lesson-01-complete |
-| 2 - Observer reactions | module-03-lesson-01-complete | module-03-lesson-02-complete |
-| 3 - Factory and eligibility | module-03-lesson-03-start | module-03-lesson-03-complete |
-| 4 - One-handler mediator | module-03-lesson-04-start | module-03-lesson-04-complete |
-
-
-## Baseline and completed behavior
-
-The starting application is completed Lesson 3, including the factory and pricing eligibility. Establish direct-controller standard CAB10=63.75 and trade CAB10=60 before changing dispatch.
-
-This is a small domain-specific mediator comparison, not a mandatory framework migration. IPlaceOrderHandler retains the existing Execute(command,token) contract. LocalCheckoutDispatcher requires exactly one registered handler, forwards the original command/token once and returns its original task/result. Zero or multiple handlers fail explicitly. The dispatcher and handler remain scoped; the interface aliases the same PlaceOrder instance. OrdersController sends through the dispatcher and retains the same HTTP mapping. The workflow body, pricing factory, diagnostic decorator and saved confirmation are unchanged.
-
-Send asks one handler to do work and expects one result. Publish announces OrderConfirmed after saving and invokes zero or more optional local subscribers. A subscriber failure is isolated; a request-handler failure propagates. The dispatcher adds no retry, durable queue, deduplication or exactly-once guarantee. Direct calls remain simpler for one stable operation without shared dispatch needs. No mediator package is required.
-
-The completed HTTP results remain standard63.75, trade60, trade9=57.38, unknown/inactive400, decline409 and disconnect202/PendingReconciliation. Confirmed orders have two local previews and one corresponding payment attempt; declined/unknown orders have no confirmed-order previews.
-
-## Run locally
+Run the API and console checks from the repository root in separate terminals:
 
 ```powershell
-dotnet build Stockline.Orders.slnx
-$env:ASPNETCORE_ENVIRONMENT = 'Development'
-$env:DOTNET_ENVIRONMENT = 'Development'
-$env:PaymentProvider__Scenario = 'Approve'
-$env:PaymentProvider__ApprovedReply = 'SUCCESS'
-$env:OrderPreviews__FailReceipt = 'false'
-dotnet run --project src/Stockline.Api --no-launch-profile -- --urls http://127.0.0.1:7376
-```
-
-Import postman/Stockline Orders.postman_collection.json. Set baseUrl=http://127.0.0.1:7376. Open Module03 / Lesson04. Use the default-standard request for the baseline; additional completed expectations apply after your implementation. Each fresh POST saves its returned order ID and operationKey as collection variables. Read the saved order and previews by order ID, and payment attempts by operationKey in the same API process. Restarting clears local stores. Receipt total and payment amount match saved total; fulfillment shows product and quantity. These are local previews, not email or shipments. Development read endpoints are hidden in Production.
-
-## Checks after implementation
-
-Before edits, the starting checkpoint passes161 checks. The completed checkpoint passes176. New constructor dependencies require the matching test fixtures; after writing your own application changes, fetch and restore only the supplied checks, preserving your edited src files:
-
-```powershell
-git fetch origin
-git restore --source origin/module-03-lesson-04-complete -- tests/Stockline.Lesson04.Checks
-dotnet run --project tests/Stockline.Lesson04.Checks -- --dispatch-only
+dotnet run --project src/Stockline.Api
 dotnet run --project tests/Stockline.Lesson04.Checks
 ```
 
-Only restore that checks folder, not the full completed application. The historical project name Stockline.Lesson04.Checks is retained so earlier commands stay compatible. The complete source is for comparison after your attempt. The video opens actual retained check output in the editor; this is not a live terminal recording.
+API: `http://localhost:7375`. The checks folder retains its Module 1 name; it contains the cumulative checks for the current checkpoint. Expected counts: start 42, Lesson 1 50, Lesson 2 52, Lesson 3 56, Lesson 4 and recap 62.
+
+Import `postman/Stockline Orders.postman_collection.json`. Use the Module 02 folder and the matching lesson. Reimport the same collection instead of creating duplicates. `dotnet run` does not watch code edits. After an edit, save, stop the API with Ctrl+C, rerun the API command above, and wait for listening. Send a fresh POST, then GET its returned order ID while keeping the SAME API process running between those requests. Payment is simulated; this process-local memory store is neither durable nor distributed storage, and restarting clears its orders.
+
+Keep the console check runner separate from API startup: `tests/Stockline.Lesson04.Checks/Program.cs` versus `src/Stockline.Api/Program.cs`.
+
+### Bring in completed verification without replacing your application
+
+First preserve your edits to `tests/Stockline.Lesson04.Checks`: commit them or keep a separate saved copy. The file-only restore below **replaces the working files in that test folder**. Stay on your own practice branch; do not switch to the completed application to test your edits.
+
+```powershell
+git status
+git fetch origin
+git restore --source=origin/module-02-lesson-04-complete -- tests/Stockline.Lesson04.Checks
+dotnet run --project tests/Stockline.Lesson04.Checks
+```
+
+Review the restored diff and reconcile your saved test edits. This restores only verification files; your application and Postman files stay on your practice branch. The target above is this lesson's completed checkpoint (Lesson 1 completion for the Module 2 starting checkpoint). For another lesson or the recap, select its completed comparison from the map; the recap uses Lesson 4 completion.
+
+The expected counts above describe the unmodified checkpoints. Newly restored checks require your lesson implementation and can fail before it is complete. Run them against your own edited application, not the finished application branch.
